@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Puntalapiz - Juego de Palabras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@500;600;700&display=swap');
+
+    body {
+        font-family: 'Fredoka', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        overflow: hidden;
+    }
+
+    .container {
+        background: white;
+        border-radius: 30px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 500px;
+        width: 100%;
+        padding: 40px 30px;
+        animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .title {
+        font-size: 2.5em;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 10px;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .subtitle {
+        color: #666;
+        font-size: 0.95em;
+    }
+
+    .button {
+        padding: 15px 25px;
+        border: none;
+        border-radius: 15px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: 'Fredoka', sans-serif;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+        color: white;
+        width: 100%;
+        padding: 20px;
+        font-size: 1.2em;
+        margin-top: 20px;
+        font-weight: 700;
+    }
+
+    .btn-success:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(245, 87, 108, 0.3);
+    }
+
+    .btn-success:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn-secondary {
+        background: #f0f0f0;
+        color: #333;
+        margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+        background: #e0e0e0;
+    }
+
+    /* Cronómetro */
+    .timer-display {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        text-align: center;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+    }
+
+    .timer-label {
+        font-size: 0.9em;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }
+
+    .timer-value {
+        font-size: 3.5em;
+        font-weight: 700;
+        font-family: 'Courier New', monospace;
+        letter-spacing: 5px;
+        transition: all 0.3s ease;
+    }
+
+    .timer-value.warning {
+        color: #ffd700;
+        animation: pulse 0.6s ease-in-out;
+    }
+
+    .timer-value.danger {
+        color: #ff6b6b;
+        animation: pulse 0.3s ease-in-out infinite;
+    }
+
+    /* Campos de respuestas */
+    .answers-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .answer-field {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .answer-label {
+        font-size: 0.8em;
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .answer-input {
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 0.95em;
+        transition: all 0.3s ease;
+        font-family: 'Fredoka', sans-serif;
+        text-transform: uppercase;
+    }
+
+    .answer-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .answer-input.completed {
+        border-color: #4caf50;
+        background: rgba(76, 175, 80, 0.1);
+    }
+
+    .answer-input:disabled {
+        background: #f0f0f0;
+        cursor: not-allowed;
+    }
+
+    /* Información de ronda */
+    .round-info {
+        background: linear-gradient(135deg, #ffd89b, #19547b);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 15px;
+        text-align: center;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    /* Letra grande */
+    .letter-display {
+        background: linear-gradient(135deg, #f093fb, #f5576c);
+        color: white;
+        padding: 25px;
+        border-radius: 20px;
+        text-align: center;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 30px rgba(245, 87, 108, 0.2);
+    }
+
+    .letter-label {
+        font-size: 0.9em;
+        opacity: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }
+
+    .letter-value {
+        font-size: 4em;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    /* Formulario */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+        font-size: 0.95em;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        font-size: 1em;
+        font-family: 'Fredoka', sans-serif;
+        transition: all 0.3s ease;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    /* Estados */
+    .hidden {
+        display: none;
+    }
+
+    /* Pantalla final */
+    .game-over-screen {
+        text-align: center;
+    }
+
+    .game-over-screen h2 {
+        font-size: 2.2em;
+        margin-bottom: 30px;
+        background: linear-gradient(135deg, #ffd89b, #19547b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .final-score {
+        padding: 30px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        margin-bottom: 20px;
+    }
+
+    .final-score.winner {
+        background: linear-gradient(135deg, #ffd89b, #19547b);
+        transform: scale(1.05);
+        box-shadow: 0 20px 40px rgba(255, 216, 155, 0.3);
+    }
+
+    .final-score h3 {
+        font-size: 1.3em;
+        margin-bottom: 10px;
+    }
+
+    .final-score-value {
+        font-size: 3em;
+        font-weight: 700;
+    }
+
+    .winner-badge {
+        font-size: 3em;
+        margin-bottom: 10px;
+    }
+
+    .note {
+        margin-top: 20px;
+        color: #666;
+        font-size: 0.9em;
+        line-height: 1.5;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+        .container {
+            padding: 30px 20px;
+        }
+
+        .title {
+            font-size: 2em;
+        }
+
+        .timer-value {
+            font-size: 2.5em;
+        }
+
+        .letter-value {
+            font-size: 3em;
+        }
+
+        .answer-input {
+            font-size: 0.9em;
+        }
+
+        .answers-grid {
+            gap: 10px;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <!-- Pantalla de Configuración -->
+        <div id="setupScreen" class="game-section">
+            <div class="header">
+                <div class="title">🎯 Puntalapiz</div>
+                <div class="subtitle">Juega 10 rondas contra tu pareja</div>
+            </div>
+
+```
+        <div class="form-group">
+            <label>¿Cuál es tu nombre?</label>
+            <input type="text" id="playerName" placeholder="Ej: Juan" value="">
+        </div>
+
+        <button class="button btn-success" onclick="startGame()">▶️ Empezar a Jugar (10 Rondas)</button>
+
+        <div class="note">
+            💡 <strong>Cómo jugar:</strong><br>
+            1. Ambos presionan "Empezar" al mismo tiempo<br>
+            2. Sale una letra aleatoria igual para los dos<br>
+            3. Escriben palabras lo más rápido posible<br>
+            4. Cuando termines todo, presiona "¡PUNTA LÁPIZ!"<br>
+            5. Sonarán gritos y se para el cronómetro<br>
+            6. 10 rondas totales, después se decide ganador
+        </div>
+    </div>
+
+    <!-- Pantalla de Juego -->
+    <div id="gameScreen" class="hidden">
+        <div class="header">
+            <div class="title" id="playerNameDisplay">Jugador</div>
+            <div class="subtitle">Escribe rápido las palabras</div>
+        </div>
+
+        <div class="round-info">
+            📍 Ronda <span id="roundNumber">1</span> / 10
+        </div>
+
+        <div class="letter-display">
+            <div class="letter-label">Letra</div>
+            <div class="letter-value" id="currentLetter">A</div>
+        </div>
+
+        <div class="timer-display">
+            <div class="timer-label">Tiempo Restante</div>
+            <div class="timer-value" id="timerDisplay">60</div>
+        </div>
+
+        <div class="answers-grid">
+            <div class="answer-field">
+                <label class="answer-label">👤 Nombre</label>
+                <input type="text" class="answer-input" id="nombre" placeholder="Ana" maxlength="20">
+            </div>
+            <div class="answer-field">
+                <label class="answer-label">📝 Apellido</label>
+                <input type="text" class="answer-input" id="apellido" placeholder="Álvarez" maxlength="20">
+            </div>
+            <div class="answer-field">
+                <label class="answer-label">📦 Cosa</label>
+                <input type="text" class="answer-input" id="cosa" placeholder="Almohada" maxlength="20">
+            </div>
+            <div class="answer-field">
+                <label class="answer-label">🦁 Animal</label>
+                <input type="text" class="answer-input" id="animal" placeholder="Águila" maxlength="20">
+            </div>
+            <div class="answer-field">
+                <label class="answer-label">🏙️ Ciudad</label>
+                <input type="text" class="answer-input" id="ciudad" placeholder="Amsterdam" maxlength="20">
+            </div>
+            <div class="answer-field">
+                <label class="answer-label">🍕 Comida</label>
+                <input type="text" class="answer-input" id="comida" placeholder="Almeja" maxlength="20">
+            </div>
+            <div class="answer-field">
+                <label class="answer-label">🎨 Color</label>
+                <input type="text" class="answer-input" id="color" placeholder="Amarillo" maxlength="20">
+            </div>
+        </div>
+
+        <button class="button btn-success" id="puntaLapizBtn" onclick="stopGame()">📢 ¡PUNTA LÁPIZ!</button>
+
+        <button class="button btn-secondary" onclick="resetGame()">Salir del Juego</button>
+    </div>
+
+    <!-- Pantalla Final -->
+    <div id="endScreen" class="hidden">
+        <div class="game-over-screen">
+            <h2>🏆 ¡Juego Terminado!</h2>
+            <div id="finalResult"></div>
+            
+            <div class="note">
+                <strong>Instrucciones para decidir ganador:</strong><br>
+                1. Compara tus puntos con los de tu pareja<br>
+                2. Quien tenga más puntos gana 🎉<br>
+                3. Si empatan, ¡juegan una ronda extra!
+            </div>
+
+            <button class="button btn-success" onclick="resetGame()">Jugar de Nuevo</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CATEGORIES = ['nombre', 'apellido', 'cosa', 'animal', 'ciudad', 'comida', 'color'];
+    const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+    let gameState = {
+        playerName: 'Jugador',
+        roundCount: 0,
+        totalRounds: 10,
+        playerScore: 0,
+        currentLetter: 'A',
+        timeLimit: 60,
+        timeRemaining: 60,
+        gameActive: false,
+        timerInterval: null,
+        roundStartTime: 0
+    };
+
+    function startGame() {
+        const name = document.getElementById('playerName').value.trim() || 'Jugador';
+        gameState.playerName = name;
+        gameState.roundCount = 0;
+        gameState.playerScore = 0;
+
+        newRound();
+    }
+
+    function newRound() {
+        gameState.roundCount++;
+        
+        if (gameState.roundCount > gameState.totalRounds) {
+            endGame();
+            return;
+        }
+
+        // Seleccionar letra aleatoria
+        gameState.currentLetter = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+        gameState.timeRemaining = gameState.timeLimit;
+        gameState.gameActive = true;
+        gameState.roundStartTime = Date.now();
+
+        // Actualizar UI
+        document.getElementById('setupScreen').classList.add('hidden');
+        document.getElementById('gameScreen').classList.remove('hidden');
+        document.getElementById('endScreen').classList.add('hidden');
+
+        document.getElementById('playerNameDisplay').textContent = gameState.playerName;
+        document.getElementById('currentLetter').textContent = gameState.currentLetter;
+        document.getElementById('roundNumber').textContent = gameState.roundCount;
+        document.getElementById('puntaLapizBtn').disabled = false;
+
+        // Limpiar campos
+        CATEGORIES.forEach(cat => {
+            const input = document.getElementById(cat);
+            input.value = '';
+            input.disabled = false;
+            input.classList.remove('completed');
+        });
+
+        // Iniciar cronómetro
+        clearInterval(gameState.timerInterval);
+        startTimer();
+
+        // Enfocar primer campo
+        setTimeout(() => {
+            document.getElementById('nombre').focus();
+        }, 100);
+    }
+
+    function startTimer() {
+        updateTimerDisplay();
+        gameState.timerInterval = setInterval(() => {
+            gameState.timeRemaining--;
+            updateTimerDisplay();
+
+            if (gameState.timeRemaining <= 0) {
+                stopGame();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const display = document.getElementById('timerDisplay');
+        
+        display.textContent = gameState.timeRemaining;
+        
+        // Cambiar color según tiempo
+        display.classList.remove('warning', 'danger');
+        if (gameState.timeRemaining <= 5) {
+            display.classList.add('danger');
+        } else if (gameState.timeRemaining <= 10) {
+            display.classList.add('warning');
+        }
+    }
+
+    function stopGame() {
+        gameState.gameActive = false;
+        clearInterval(gameState.timerInterval);
+        document.getElementById('puntaLapizBtn').disabled = true;
+
+        // Deshabilitar campos
+        CATEGORIES.forEach(cat => {
+            document.getElementById(cat).disabled = true;
+        });
+
+        // Contar respuestas completadas
+        const answersCount = CATEGORIES.filter(cat => 
+            document.getElementById(cat).value.trim() !== ''
+        ).length;
+
+        // Marcar campos completados
+        CATEGORIES.forEach(cat => {
+            if (document.getElementById(cat).value.trim() !== '') {
+                document.getElementById(cat).classList.add('completed');
+            }
+        });
+
+        // Reproducir sonido de punta lápiz
+        playPuntaLapizSound();
+
+        // Dar puntos si completó todas las categorías
+        if (answersCount === CATEGORIES.length) {
+            gameState.playerScore += 10;
+            const message = `¡Completaste todas! ✅\n+10 puntos\nTotal: ${gameState.playerScore} puntos`;
+            setTimeout(() => {
+                alert(message);
+                nextRound();
+            }, 600);
+        } else {
+            const message = `Completaste ${answersCount}/7 palabras\nSin puntos esta ronda`;
+            setTimeout(() => {
+                alert(message);
+                nextRound();
+            }, 600);
+        }
+    }
+
+    function nextRound() {
+        setTimeout(() => {
+            newRound();
+        }, 500);
+    }
+
+    function playPuntaLapizSound() {
+        // Crear un sonido de alerta usando Web Audio API
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const now = audioContext.currentTime;
+            
+            // Oscilador 1 - sonido principal
+            const osc1 = audioContext.createOscillator();
+            const gain1 = audioContext.createGain();
+            
+            osc1.connect(gain1);
+            gain1.connect(audioContext.destination);
+            
+            gain1.gain.setValueAtTime(0.4, now);
+            gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+            
+            osc1.frequency.setValueAtTime(1000, now);
+            osc1.frequency.exponentialRampToValueAtTime(600, now + 0.6);
+            
+            osc1.start(now);
+            osc1.stop(now + 0.6);
+
+            // Oscilador 2 - segundo pulso para hacerlo más dramático
+            const osc2 = audioContext.createOscillator();
+            const gain2 = audioContext.createGain();
+            
+            osc2.connect(gain2);
+            gain2.connect(audioContext.destination);
+            
+            gain2.gain.setValueAtTime(0, now + 0.3);
+            gain2.gain.linearRampToValueAtTime(0.3, now + 0.4);
+            gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.9);
+            
+            osc2.frequency.setValueAtTime(800, now + 0.3);
+            osc2.frequency.exponentialRampToValueAtTime(1200, now + 0.9);
+            
+            osc2.start(now + 0.3);
+            osc2.stop(now + 0.9);
+        } catch (e) {
+            console.log('Audio no disponible');
+        }
+    }
+
+    function endGame() {
+        const finalResult = document.getElementById('finalResult');
+        finalResult.innerHTML = `
+            <div class="final-score winner">
+                <div class="winner-badge">🎉</div>
+                <h3>${gameState.playerName}</h3>
+                <div class="final-score-value">${gameState.playerScore} puntos</div>
+            </div>
+        `;
+
+        document.getElementById('gameScreen').classList.add('hidden');
+        document.getElementById('endScreen').classList.remove('hidden');
+    }
+
+    function resetGame() {
+        gameState.playerScore = 0;
+        gameState.roundCount = 0;
+        clearInterval(gameState.timerInterval);
+
+        document.getElementById('setupScreen').classList.remove('hidden');
+        document.getElementById('gameScreen').classList.add('hidden');
+        document.getElementById('endScreen').classList.add('hidden');
+        document.getElementById('playerName').focus();
+    }
+
+    // Tecla Enter para confirmar
+    document.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter' && gameState.gameActive && 
+            document.activeElement.classList.contains('answer-input')) {
+            stopGame();
+        }
+    });
+</script>
+```
+
+</body>
+</html>
